@@ -1,0 +1,35 @@
+# Archivos module de los microservices
+node_modules/
+
+# Configuración y secretos
+.env
+.env.*
+!.env.example
+
+# Base de datos
+.prisma
+
+# Archivos compilados
+dist/
+build/
+
+# IDE y Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Testing
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,21 @@
+services:
+  orders-db:
+    image: postgres:16.2
+    container_name: orders-db
+    environment:
+      - POSTGRES_DB=orders
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - orders-db-data:/var/lib/postgresql/data
+    networks:
+      - orders-ms-network
+
+volumes:
+  orders-db-data:
+
+networks:
+  orders-ms-network:
+    driver: bridge
