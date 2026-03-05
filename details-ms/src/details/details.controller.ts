@@ -1,5 +1,5 @@
 import { Controller } from '@nestjs/common';
-import { MessagePattern, Payload } from '@nestjs/microservices';
+import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
 import { DetailsService } from './details.service';
 import { CreateDetailDto } from './dto/create-detail.dto';
 import { UpdateDetailDto } from './dto/update-detail.dto';
@@ -8,14 +8,19 @@ import { UpdateDetailDto } from './dto/update-detail.dto';
 export class DetailsController {
   constructor(private readonly detailsService: DetailsService) {}
 
-  @MessagePattern('createDetail')
+  @EventPattern('createDetail')
   create(@Payload() createDetailDto: CreateDetailDto) {
     return this.detailsService.create(createDetailDto);
   }
 
   @MessagePattern('findAllDetails')
-  findAll() {
-    return this.detailsService.findAll();
+  findAll(@Payload('id') id: string) {
+    return this.detailsService.findAll(id);
+  }
+
+  @MessagePattern('findAllDetailsOrders')
+  findAllDetails(@Payload() idOrders: { idOrders: string[] }) {
+    return this.detailsService.findAllDetails(idOrders);
   }
 
   @MessagePattern('findOneDetail')

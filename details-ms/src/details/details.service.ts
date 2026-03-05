@@ -19,8 +19,18 @@ export class DetailsService {
     return createdOrderDetails;
   }
 
-  findAll() {
-    return `This action returns all details`;
+  async findAll(id: string) {
+    const orderDetails = await this.orderDetailsModel.find({
+      orderId: id,
+    });
+    return orderDetails;
+  }
+
+  async findAllDetails(idOrders: { idOrders: string[] }) {
+    const orderDetails = await this.orderDetailsModel.find({
+      orderId: { $in: idOrders.idOrders },
+    });
+    return orderDetails;
   }
 
   findOne(id: number) {

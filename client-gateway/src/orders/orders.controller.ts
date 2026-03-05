@@ -27,26 +27,43 @@ export class OrdersController {
     const resultOrder = await lastValueFrom(
       this.ordersService.send('createOrder', orderData),
     );
-    const resultDetails = await lastValueFrom(
-      this.detailsService.send('createDetail', {
-        orderId: resultOrder.id,
-        products: products,
-      }),
-    );
+    this.detailsService.emit('createDetail', {
+      orderId: resultOrder.id,
+      products: products,
+    });
     return {
       order: resultOrder,
-      details: resultDetails,
+      message: 'Los detalles de la orden se están creando en segundo plano',
     };
   }
 
   @Get()
-  findAll(@Query() paginationDto: PaginationDto) {
-    return this.ordersService.send('findAllOrders', paginationDto);
+  async findAll(@Query() paginationDto: PaginationDto) {
+    const allOrders = await lastValueFrom(
+      this.ordersService.send('findAllOrders', paginationDto),
+    );
+    const idOrders = allOrders.orders.map((order: any) => order.id);
+    const allDetails = await lastValueFrom(
+      this.detailsService.send('findAllDetailsOrders', { idOrders }),
+    );
+    const ordersWithDetails = allOrders.orders.map((order) => {
+      return {
+        ...order,
+        details: allDetails.find((detail) => detail.orderId === order.id),
+      };
+    });
+    return { ...allOrders, orders: ordersWithDetails };
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.ordersService.send('findOneOrder', { id });
+  async findOne(@Param('id') id: string) {
+    const order = await lastValueFrom(
+      this.ordersService.send('findOneOrder', { id }),
+    );
+    const details = await lastValueFrom(
+      this.detailsService.send('findAllDetails', { id }),
+    );
+    return { order, details };
   }
 
   @Patch(':id')

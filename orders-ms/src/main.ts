@@ -9,6 +9,7 @@ async function bootstrap() {
   const app = await NestFactory.createMicroservice(AppModule, {
     transport: Transport.TCP,
     options: {
+      host: '0.0.0.0', // Escuchar en todas las interfaces, necesario para Docker
       port: envs.port,
     },
   });

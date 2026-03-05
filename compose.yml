@@ -1,0 +1,138 @@
+services:
+  # ==========================================
+  # SERVICES DE INFRAESTRUCTURA (BASES DE DATOS Y MENSAJERIA)
+  # ==========================================
+  nats-server:
+    image: nats:latest
+    container_name: nats-server
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    networks:
+      - microservicios
+    volumes:
+      - nats-data:/data
+
+  orders-db:
+    image: postgres:16.2
+    container_name: orders-db
+    environment:
+      - POSTGRES_DB=orders
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - orders-db-data:/var/lib/postgresql/data
+    networks:
+      - microservicios
+
+  details-db:
+    image: mongo:latest
+    container_name: details-db
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=root
+    volumes:
+      - details-db-data:/data/db
+    networks:
+      - microservicios
+
+  # ==========================================
+  # MICROSERVICIOS NESTJS (MODO DESARROLLO)
+  # ==========================================
+  orders-ms:
+    image: node:22
+    container_name: orders-ms
+    working_dir: /usr/src/app
+    volumes:
+      - ./orders-ms:/usr/src/app
+    ports:
+      - "3002:3002"
+    environment:
+      # Sobrescribimos localhost por el nombre del contenedor de BD en la red interna
+      - DATABASE_URL=postgresql://admin:admin@orders-db:5432/orders?schema=public
+      - NATS_URL=nats://nats-server:4222
+      - PORT=3002
+    networks:
+      - microservicios
+    command: npm run start:dev
+    depends_on:
+      - orders-db
+      - nats-server
+
+  products-ms:
+    image: node:22
+    container_name: products-ms
+    working_dir: /usr/src/app
+    volumes:
+      - ./products-ms:/usr/src/app
+    ports:
+      - "3001:3001"
+    environment:
+      - NATS_URL=nats://nats-server:4222
+      - PORT=3001
+      # sqlite usa archivo local en volumen, no requiere cambiar
+      - DATABASE_URL=file:./dev.db
+    networks:
+      - microservicios
+    command: npm run start:dev
+    depends_on:
+      - nats-server
+
+  details-ms:
+    image: node:22
+    container_name: details-ms
+    working_dir: /usr/src/app
+    volumes:
+      - ./details-ms:/usr/src/app
+    ports:
+      - "3003:3003"
+    environment:
+      - DATABASE_URL=mongodb://root:root@details-db:27017/details_db?authSource=admin
+      - NATS_URL=nats://nats-server:4222
+      - PORT=3003
+    networks:
+      - microservicios
+    command: npm run start:dev
+    depends_on:
+      - details-db
+      - nats-server
+
+  client-gateway:
+    image: node:22
+    container_name: client-gateway
+    working_dir: /usr/src/app
+    volumes:
+      - ./client-gateway:/usr/src/app
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      # Apuntando al host interno usando los nombres de los contenedores
+      - PRODUCTS_MICROSERVICE_HOST=products-ms
+      - PRODUCTS_MICROSERVICE_PORT=3001
+      - ORDERS_MICROSERVICE_HOST=orders-ms
+      - ORDERS_MICROSERVICE_PORT=3002
+      - DETAILS_MICROSERVICE_HOST=details-ms
+      - DETAILS_MICROSERVICE_PORT=3003
+      - NATS_URL=nats://nats-server:4222
+    networks:
+      - microservicios
+    command: npm run start:dev
+    depends_on:
+      - nats-server
+      - orders-ms
+      - products-ms
+      - details-ms
+
+networks:
+  microservicios:
+    driver: bridge
+
+volumes:
+  nats-data:
+  orders-db-data:
+  details-db-data:

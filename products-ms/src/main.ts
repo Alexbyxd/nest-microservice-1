@@ -11,6 +11,7 @@ async function bootstrap() {
     {
       transport: Transport.TCP,
       options: {
+        host: '0.0.0.0', // Escuchar en todas las interfaces, necesario para Docker
         port: envs.port,
       },
     },

@@ -7,8 +7,9 @@ interface EnvVars {
   PRODUCTS_MICROSERVICE_PORT: number;
   ORDERS_MICROSERVICE_HOST: string;
   ORDERS_MICROSERVICE_PORT: number;
-  DETAILS_MICROSERVICE_HOST: string;
-  DETAILS_MICROSERVICE_PORT: number;
+  // DETAILS_MICROSERVICE_HOST: string;
+  // DETAILS_MICROSERVICE_PORT: number;
+  NATS_URL: string;
 }
 
 const envsSchema = Joi.object({
@@ -17,8 +18,9 @@ const envsSchema = Joi.object({
   PRODUCTS_MICROSERVICE_PORT: Joi.number().required(),
   ORDERS_MICROSERVICE_HOST: Joi.string().required(),
   ORDERS_MICROSERVICE_PORT: Joi.number().required(),
-  DETAILS_MICROSERVICE_HOST: Joi.string().required(),
-  DETAILS_MICROSERVICE_PORT: Joi.number().required(),
+  // DETAILS_MICROSERVICE_HOST: Joi.string().required(),
+  // DETAILS_MICROSERVICE_PORT: Joi.number().required(),
+  NATS_URL: Joi.string().required(),
 })
   .unknown()
   .required();
@@ -37,6 +39,7 @@ export const envs = {
   productsMicroservicePort: envVars.PRODUCTS_MICROSERVICE_PORT,
   ordersMicroserviceHost: envVars.ORDERS_MICROSERVICE_HOST,
   ordersMicroservicePort: envVars.ORDERS_MICROSERVICE_PORT,
-  detailsMicroserviceHost: envVars.DETAILS_MICROSERVICE_HOST,
-  detailsMicroservicePort: envVars.DETAILS_MICROSERVICE_PORT,
+  // detailsMicroserviceHost: envVars.DETAILS_MICROSERVICE_HOST,
+  // detailsMicroservicePort: envVars.DETAILS_MICROSERVICE_PORT,
+  natsUrl: envVars.NATS_URL,
 };

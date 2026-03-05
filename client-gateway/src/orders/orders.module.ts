@@ -16,10 +16,9 @@ import { DETAILS_SERVICE, envs, ORDERS_SERVICE } from 'src/config';
       },
       {
         name: DETAILS_SERVICE,
-        transport: Transport.TCP,
+        transport: Transport.NATS,
         options: {
-          host: envs.detailsMicroserviceHost,
-          port: envs.detailsMicroservicePort,
+          servers: [envs.natsUrl],
         },
       },
     ]),
